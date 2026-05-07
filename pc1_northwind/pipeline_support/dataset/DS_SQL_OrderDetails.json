@@ -1,0 +1,43 @@
+{
+    "name": "DS_SQL_OrderDetails",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_SQLServer_Northwind",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "SqlServerTable",
+        "schema": [
+            {
+                "name": "OrderID",
+                "type": "int",
+                "precision": 10
+            },
+            {
+                "name": "ProductID",
+                "type": "int",
+                "precision": 10
+            },
+            {
+                "name": "UnitPrice",
+                "type": "money",
+                "precision": 19,
+                "scale": 4
+            },
+            {
+                "name": "Quantity",
+                "type": "smallint",
+                "precision": 5
+            },
+            {
+                "name": "Discount",
+                "type": "real",
+                "precision": 7
+            }
+        ],
+        "typeProperties": {
+            "schema": "dbo",
+            "table": "Order Details"
+        }
+    }
+}

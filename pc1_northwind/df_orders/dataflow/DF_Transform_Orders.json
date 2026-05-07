@@ -1,0 +1,72 @@
+{
+    "name": "DF_Transform_Orders",
+    "properties": {
+        "type": "MappingDataFlow",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_CSV_Orders_Raw",
+                        "type": "DatasetReference"
+                    },
+                    "name": "SourceOrders"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_Parquet_Orders_Curated",
+                        "type": "DatasetReference"
+                    },
+                    "name": "SinkOrdersCurated"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "FilterValidOrders"
+                },
+                {
+                    "name": "AddMetadataOrders"
+                }
+            ],
+            "scriptLines": [
+                "source(output(",
+                "          OrderID as short,",
+                "          CustomerID as string,",
+                "          EmployeeID as short,",
+                "          OrderDate as string,",
+                "          RequiredDate as string,",
+                "          ShippedDate as string,",
+                "          ShipVia as short,",
+                "          Freight as double,",
+                "          ShipName as string,",
+                "          ShipAddress as string,",
+                "          ShipCity as string,",
+                "          ShipRegion as string,",
+                "          ShipPostalCode as string,",
+                "          ShipCountry as string",
+                "     ),",
+                "     allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     ignoreNoFilesFound: false) ~> SourceOrders",
+                "SourceOrders filter(!isNull(OrderID) && !isNull(OrderDate)) ~> FilterValidOrders",
+                "FilterValidOrders derive(anio_orden = year(toTimestamp(OrderDate)),",
+                "          mes_orden = month(toTimestamp(OrderDate)),",
+                "          dias_envio = iif(isNull(ShippedDate), toInteger(0), toInteger(divide(toLong(toTimestamp(ShippedDate)) - toLong(toTimestamp(OrderDate)), 86400000))),",
+                "          tiene_retraso = iif(isNull(ShippedDate), false(), toTimestamp(ShippedDate) > toTimestamp(RequiredDate)),",
+                "          fecha_carga = currentTimestamp()) ~> AddMetadataOrders",
+                "AddMetadataOrders sink(allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     format: 'parquet',",
+                "     partitionFileNames:['orders_clean.parquet'],",
+                "     truncate: true,",
+                "     umask: 0022,",
+                "     preCommands: [],",
+                "     postCommands: [],",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true,",
+                "     partitionBy('hash', 1)) ~> SinkOrdersCurated"
+            ]
+        }
+    }
+}

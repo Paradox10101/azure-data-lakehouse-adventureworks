@@ -1,0 +1,21 @@
+{
+    "name": "raw_production_product_destino",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "AzureDataLakeStorageDestino",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "Parquet",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "folderPath": "raw/production/product",
+                "fileSystem": "adventureworks-datalake"
+            },
+            "compressionCodec": "snappy"
+        },
+        "schema": []
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

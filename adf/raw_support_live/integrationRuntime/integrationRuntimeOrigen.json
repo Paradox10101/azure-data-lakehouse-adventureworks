@@ -1,0 +1,6 @@
+{
+    "name": "integrationRuntimeOrigen",
+    "properties": {
+        "type": "SelfHosted"
+    }
+}

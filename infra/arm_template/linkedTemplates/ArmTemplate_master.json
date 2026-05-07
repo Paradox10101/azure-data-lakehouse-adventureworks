@@ -1,0 +1,84 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "type": "string",
+            "metadata": "Nombre de instancia de Data Factory",
+            "defaultValue": "<ADF_FACTORY_NAME>"
+        },
+        "SqlServerOrigen_password": {
+            "type": "secureString",
+            "metadata": "Cadena protegida para \"password\"de \"SqlServerOrigen\""
+        },
+        "AzureDataLakeStorageDestino_accountKey": {
+            "type": "secureString",
+            "metadata": "Cadena protegida para \"accountKey\"de \"AzureDataLakeStorageDestino\""
+        },
+        "SqlServerOrigen_properties_typeProperties_server": {
+            "type": "string",
+            "defaultValue": "<LOCAL_SQL_SERVER>"
+        },
+        "SqlServerOrigen_properties_typeProperties_database": {
+            "type": "string",
+            "defaultValue": "AdventureWorks2014"
+        },
+        "SqlServerOrigen_properties_typeProperties_userName": {
+            "type": "string",
+            "defaultValue": "azuredata"
+        },
+        "AzureDataLakeStorageDestino_properties_typeProperties_url": {
+            "type": "string",
+            "defaultValue": "https://<ADLS_STORAGE_ACCOUNT>.dfs.core.windows.net/"
+        },
+        "containerUri": {
+            "type": "string",
+            "metadata": "URI de la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas."
+        },
+        "containerSasToken": {
+            "type": "string",
+            "metadata": "Token de SAS para la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas"
+        }
+    },
+    "variables": {
+        "factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+    },
+    "resources": [
+        {
+            "name": "<ADF_FACTORY_NAME>_ArmTemplate_0",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2024-03-01",
+            "properties": {
+                "mode": "incremental",
+                "templateLink": {
+                    "uri": "[concat(parameters('containerUri'), '/ArmTemplate_0.json', parameters('containerSasToken'))]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "factoryName": {
+                        "value": "[parameters('factoryName')]"
+                    },
+                    "AzureDataLakeStorageDestino_accountKey": {
+                        "value": "[parameters('AzureDataLakeStorageDestino_accountKey')]"
+                    },
+                    "SqlServerOrigen_password": {
+                        "value": "[parameters('SqlServerOrigen_password')]"
+                    },
+                    "AzureDataLakeStorageDestino_properties_typeProperties_url": {
+                        "value": "[parameters('AzureDataLakeStorageDestino_properties_typeProperties_url')]"
+                    },
+                    "SqlServerOrigen_properties_typeProperties_server": {
+                        "value": "[parameters('SqlServerOrigen_properties_typeProperties_server')]"
+                    },
+                    "SqlServerOrigen_properties_typeProperties_database": {
+                        "value": "[parameters('SqlServerOrigen_properties_typeProperties_database')]"
+                    },
+                    "SqlServerOrigen_properties_typeProperties_userName": {
+                        "value": "[parameters('SqlServerOrigen_properties_typeProperties_userName')]"
+                    }
+                }
+            },
+            "dependsOn": []
+        }
+    ]
+}

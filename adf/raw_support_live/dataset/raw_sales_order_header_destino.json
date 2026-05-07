@@ -1,0 +1,21 @@
+{
+    "name": "raw_sales_order_header_destino",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "AzureDataLakeStorageDestino",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "Parquet",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "folderPath": "raw/sales/sales_order_header",
+                "fileSystem": "adventureworks-datalake"
+            },
+            "compressionCodec": "snappy"
+        },
+        "schema": []
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

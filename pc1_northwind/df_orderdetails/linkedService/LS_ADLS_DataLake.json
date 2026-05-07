@@ -1,0 +1,12 @@
+{
+    "name": "LS_ADLS_DataLake",
+    "type": "Microsoft.DataFactory/factories/linkedservices",
+    "properties": {
+        "annotations": [],
+        "type": "AzureBlobFS",
+        "typeProperties": {
+            "url": "https://<NORTHWIND_STORAGE_ACCOUNT>.dfs.core.windows.net/",
+            "encryptedCredential": "<REDACTED_SEE_README>"
+        }
+    }
+}

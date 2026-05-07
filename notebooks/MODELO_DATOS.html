@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Modelo de Datos - Proyecto Final</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f8f9fa;padding:40px 20px;color:#1a1a2e}
+.page{max-width:1300px;margin:0 auto}
+h1{font-size:22px;font-weight:600;text-align:center;margin-bottom:4px}
+.sub{text-align:center;font-size:13px;color:#0078d4;margin-bottom:30px}
+
+.diagram{position:relative;width:1200px;height:650px;margin:0 auto 40px;background:#fff;border-radius:12px;border:1px solid #e5e7eb;box-shadow:0 2px 12px rgba(0,0,0,0.05)}
+
+/* Tables */
+.table{position:absolute;background:#fff;border:2px solid;border-radius:10px;padding:0;box-shadow:0 3px 14px rgba(0,0,0,0.08);min-width:200px}
+.table-header{padding:10px 14px;color:#fff;font-weight:700;font-size:13px;text-align:center;border-radius:7px 7px 0 0;display:flex;align-items:center;justify-content:center;gap:8px}
+.table-header .icon{font-size:14px}
+.table-body{padding:10px 14px}
+.col{font-size:11px;color:#374151;padding:3px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.col .name{font-family:'Cascadia Code',Consolas,monospace;color:#0078d4}
+.col .type{color:#9ca3af;font-size:10px}
+.col.pk{font-weight:700;background:#fef3c7;margin:-3px -8px;padding:3px 8px;border-radius:4px}
+.col.pk .name{color:#92400e}
+.col.fk{background:#dbeafe;margin:-3px -8px;padding:3px 8px;border-radius:4px}
+.col.fk .name{color:#1e40af}
+.col.measure{color:#065f46}
+.col.measure .name{color:#047857}
+
+/* Fact table style */
+.fact{border-color:#f59e0b}
+.fact .table-header{background:linear-gradient(135deg,#f59e0b,#d97706)}
+
+/* Dim tables */
+.dim{border-color:#8b5cf6}
+.dim .table-header{background:linear-gradient(135deg,#8b5cf6,#7c3aed)}
+
+/* Date dim */
+.dim-date{border-color:#10b981}
+.dim-date .table-header{background:linear-gradient(135deg,#10b981,#059669)}
+
+/* Positions */
+.tbl-fact{left:460px;top:190px;width:280px}
+.tbl-product{left:40px;top:60px;width:260px}
+.tbl-customer{left:40px;top:380px;width:260px}
+.tbl-date{left:900px;top:220px;width:260px}
+
+/* SVG arrows */
+.arrows{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+
+/* Relationship label */
+.rel{position:absolute;font-size:9px;color:#6b7280;background:#fff;padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;font-family:'Cascadia Code',Consolas,monospace}
+
+/* Legend */
+.legend{display:flex;gap:30px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#4b5563}
+.legend-box{width:16px;height:16px;border-radius:3px}
+.box-pk{background:#fef3c7;border:1px solid #f59e0b}
+.box-fk{background:#dbeafe;border:1px solid #3b82f6}
+.box-fact{background:#f59e0b}
+.box-dim{background:#8b5cf6}
+.box-date{background:#10b981}
+
+/* Info section */
+.info{max-width:1200px;margin:40px auto;background:#fff;border-radius:12px;padding:30px;box-shadow:0 2px 12px rgba(0,0,0,0.05)}
+.info h2{font-size:16px;color:#0078d4;margin-bottom:16px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.info-card{background:#f9fafb;border-left:3px solid #0078d4;padding:14px 18px;border-radius:6px}
+.info-card h3{font-size:13px;color:#1a1a2e;margin-bottom:6px}
+.info-card p{font-size:12px;color:#6b7280;line-height:1.6}
+
+table.rels{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+table.rels th{background:#f3f4f6;color:#374151;padding:8px 12px;text-align:left;font-weight:600;border-bottom:1px solid #e5e7eb}
+table.rels td{padding:8px 12px;border-bottom:1px solid #f3f4f6;font-family:'Cascadia Code',Consolas,monospace;font-size:11px}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Modelo de Datos - Proyecto Final AdventureWorks</h1>
+<div class="sub">Esquema estrella (Star Schema) | analytics_AdventureWorks</div>
+
+<div class="diagram">
+
+<!-- SVG with relationship lines -->
+<svg class="arrows" viewBox="0 0 1200 650">
+<defs>
+<marker id="one" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+<line x1="0" y1="2" x2="0" y2="6" stroke="#0078d4" stroke-width="2"/>
+<line x1="3" y1="2" x2="3" y2="6" stroke="#0078d4" stroke-width="2"/>
+</marker>
+<marker id="many" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+<path d="M0 0 L9 5 L0 10" fill="none" stroke="#0078d4" stroke-width="1.5"/>
+<line x1="4" y1="2" x2="4" y2="8" stroke="#0078d4" stroke-width="1.5"/>
+</marker>
+</defs>
+
+<!-- dim_product → fact_sales -->
+<line x1="300" y1="170" x2="460" y2="240" stroke="#8b5cf6" stroke-width="2" marker-start="url(#one)" marker-end="url(#many)"/>
+
+<!-- dim_customer → fact_sales -->
+<line x1="300" y1="490" x2="460" y2="320" stroke="#8b5cf6" stroke-width="2" marker-start="url(#one)" marker-end="url(#many)"/>
+
+<!-- dim_date → fact_sales -->
+<line x1="900" y1="330" x2="740" y2="280" stroke="#10b981" stroke-width="2" marker-start="url(#one)" marker-end="url(#many)"/>
+</svg>
+
+<!-- Relationship labels -->
+<span class="rel" style="left:330px;top:190px">product_key</span>
+<span class="rel" style="left:330px;top:450px">customer_key</span>
+<span class="rel" style="left:795px;top:270px">date_key</span>
+
+<!-- DIM_PRODUCT -->
+<div class="table dim tbl-product">
+<div class="table-header"><span class="icon">📦</span>dim_product</div>
+<div class="table-body">
+<div class="col pk"><span class="name">🔑 product_key</span><span class="type">INT</span></div>
+<div class="col"><span class="name">product_name</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">product_number</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">color</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">standard_cost</span><span class="type">DECIMAL(10,2)</span></div>
+<div class="col"><span class="name">list_price</span><span class="type">DECIMAL(10,2)</span></div>
+<div class="col"><span class="name">size</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">weight</span><span class="type">DECIMAL(8,2)</span></div>
+<div class="col"><span class="name">product_subcategory_id</span><span class="type">INT</span></div>
+<div class="col"><span class="name">sell_start_date</span><span class="type">DATE</span></div>
+<div class="col"><span class="name">sell_end_date</span><span class="type">DATE</span></div>
+</div>
+</div>
+
+<!-- DIM_CUSTOMER -->
+<div class="table dim tbl-customer">
+<div class="table-header"><span class="icon">👥</span>dim_customer</div>
+<div class="table-body">
+<div class="col pk"><span class="name">🔑 customer_key</span><span class="type">INT</span></div>
+<div class="col"><span class="name">account_number</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">person_id</span><span class="type">INT</span></div>
+<div class="col"><span class="name">first_name</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">middle_name</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">last_name</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">full_name</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">email_promotion</span><span class="type">INT</span></div>
+<div class="col"><span class="name">is_store</span><span class="type">BOOLEAN</span></div>
+</div>
+</div>
+
+<!-- FACT_SALES (center) -->
+<div class="table fact tbl-fact">
+<div class="table-header"><span class="icon">📊</span>fact_sales</div>
+<div class="table-body">
+<div class="col pk"><span class="name">🔑 sales_order_id</span><span class="type">INT</span></div>
+<div class="col pk"><span class="name">🔑 sales_order_detail_id</span><span class="type">INT</span></div>
+<div class="col fk"><span class="name">🔗 date_key</span><span class="type">INT</span></div>
+<div class="col fk"><span class="name">🔗 customer_key</span><span class="type">INT</span></div>
+<div class="col fk"><span class="name">🔗 product_key</span><span class="type">INT</span></div>
+<div class="col measure"><span class="name">📈 quantity</span><span class="type">INT</span></div>
+<div class="col measure"><span class="name">📈 unit_price</span><span class="type">DECIMAL(10,2)</span></div>
+<div class="col measure"><span class="name">📈 discount</span><span class="type">DECIMAL(5,4)</span></div>
+<div class="col measure"><span class="name">📈 line_total</span><span class="type">DECIMAL(12,2)</span></div>
+<div class="col"><span class="name">status</span><span class="type">INT</span></div>
+<div class="col"><span class="name">is_online</span><span class="type">BOOLEAN</span></div>
+</div>
+</div>
+
+<!-- DIM_DATE -->
+<div class="table dim-date tbl-date">
+<div class="table-header"><span class="icon">📅</span>dim_date</div>
+<div class="table-body">
+<div class="col pk"><span class="name">🔑 date_key</span><span class="type">INT (YYYYMMDD)</span></div>
+<div class="col"><span class="name">fecha</span><span class="type">DATE</span></div>
+<div class="col"><span class="name">anio</span><span class="type">INT</span></div>
+<div class="col"><span class="name">mes</span><span class="type">INT</span></div>
+<div class="col"><span class="name">dia</span><span class="type">INT</span></div>
+<div class="col"><span class="name">trimestre</span><span class="type">INT</span></div>
+<div class="col"><span class="name">nombre_mes</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">nombre_dia</span><span class="type">STRING</span></div>
+<div class="col"><span class="name">dia_semana</span><span class="type">INT</span></div>
+</div>
+</div>
+
+</div>
+
+<!-- Legend -->
+<div class="legend">
+<div class="legend-item"><div class="legend-box box-pk"></div>Primary Key</div>
+<div class="legend-item"><div class="legend-box box-fk"></div>Foreign Key</div>
+<div class="legend-item"><div class="legend-box box-fact"></div>Tabla de Hechos</div>
+<div class="legend-item"><div class="legend-box box-dim"></div>Dimension</div>
+<div class="legend-item"><div class="legend-box box-date"></div>Dimension Temporal</div>
+</div>
+
+<!-- Info section -->
+<div class="info">
+<h2>Detalles del modelo</h2>
+
+<div class="info-grid">
+<div class="info-card">
+<h3>Tipo de modelo</h3>
+<p>Esquema estrella (Star Schema). Una tabla de hechos central conectada directamente con cada dimension. Simple, rapido y optimizado para queries analiticas en PowerBI.</p>
+</div>
+
+<div class="info-card">
+<h3>Granularidad de fact_sales</h3>
+<p>Una fila por cada linea de detalle de una orden (sales_order_id + sales_order_detail_id). Permite analizar ventas al nivel mas fino.</p>
+</div>
+
+<div class="info-card">
+<h3>Metricas principales</h3>
+<p>quantity, unit_price, discount, line_total. Todas son aditivas (se pueden sumar) excepto discount que es un porcentaje.</p>
+</div>
+
+<div class="info-card">
+<h3>Convencion de llaves</h3>
+<p>Las dimensiones usan sufijo <code style="font-family:'Cascadia Code'">_key</code> (convencion Kimball). La tabla de hechos usa los mismos nombres como FK para simplificar los JOINs.</p>
+</div>
+</div>
+
+<h2 style="margin-top:30px">Relaciones</h2>
+<table class="rels">
+<thead><tr><th>Dimension</th><th>Cardinalidad</th><th>Fact</th><th>Llave de union</th></tr></thead>
+<tbody>
+<tr><td>dim_product</td><td>1 a N</td><td>fact_sales</td><td>product_key</td></tr>
+<tr><td>dim_customer</td><td>1 a N</td><td>fact_sales</td><td>customer_key</td></tr>
+<tr><td>dim_date</td><td>1 a N</td><td>fact_sales</td><td>date_key</td></tr>
+</tbody>
+</table>
+
+<h2 style="margin-top:30px">Ubicacion en Databricks</h2>
+<p style="font-size:12px;color:#4b5563;line-height:1.8">
+<strong>Catalogo:</strong> <code style="font-family:'Cascadia Code';background:#f3f4f6;padding:2px 6px;border-radius:3px"><DATABRICKS_CATALOG></code><br>
+<strong>Schema:</strong> <code style="font-family:'Cascadia Code';background:#f3f4f6;padding:2px 6px;border-radius:3px">analytics_AdventureWorks</code><br>
+<strong>Formato:</strong> Delta Lake<br>
+<strong>Ruta fisica:</strong> <code style="font-family:'Cascadia Code';background:#f3f4f6;padding:2px 6px;border-radius:3px">abfss://adventureworks-datalake@<ADLS_STORAGE_ACCOUNT>.dfs.core.windows.net/analytics/</code>
+</p>
+</div>
+
+</div>
+</body>
+</html>

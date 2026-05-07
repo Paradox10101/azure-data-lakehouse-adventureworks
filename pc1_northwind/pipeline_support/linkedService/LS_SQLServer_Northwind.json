@@ -1,0 +1,21 @@
+{
+    "name": "LS_SQLServer_Northwind",
+    "type": "Microsoft.DataFactory/factories/linkedservices",
+    "properties": {
+        "annotations": [],
+        "type": "SqlServer",
+        "typeProperties": {
+            "server": "EDGARD\\SQLEXPRESS",
+            "database": "Northwind",
+            "encrypt": "optional",
+            "trustServerCertificate": false,
+            "authenticationType": "SQL",
+            "userName": "admin",
+            "encryptedCredential": "<REDACTED_SEE_README>"
+        },
+        "connectVia": {
+            "referenceName": "IROnPremise",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

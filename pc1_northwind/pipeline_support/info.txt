@@ -1,0 +1,7 @@
+selected resource name:		PL_Migrar_Northwind_Lake
+selected resource type:		pipeline
+fábrica name:			adf-northwind-7806
+fábrica location:		eastus
+subscription id:		5ca045eb-3872-40a0-97ec-639b7ae0281d
+data flow session id:		01f4e94f-b8a4-41e2-b1c9-4e1356457c42
+time of download (UTC):		Sun, 22 Mar 2026 20:40:00 GMT

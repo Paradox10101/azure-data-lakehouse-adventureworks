@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitectura - Proyecto Final Azure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff;
+            padding: 30px 20px;
+            color: #1a1a2e;
+        }
+        .page { max-width: 1600px; margin: 0 auto; }
+
+        .title-bar { text-align: center; margin-bottom: 28px; }
+        .title-bar h1 { font-size: 22px; font-weight: 600; }
+        .title-bar .sub { font-size: 14px; color: #0078d4; margin-top: 4px; font-weight: 500; }
+        .title-bar p { font-size: 12px; color: #6b7280; margin-top: 4px; }
+
+        .diagram {
+            position: relative;
+            width: 1560px;
+            height: 820px;
+            margin: 0 auto 30px;
+        }
+
+        /* Boundaries */
+        .bnd {
+            position: absolute;
+            border: 2px dashed;
+            border-radius: 14px;
+        }
+        .bnd-label {
+            position: absolute;
+            top: -11px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 12px;
+            border-radius: 4px;
+            letter-spacing: 0.3px;
+        }
+
+        .bnd-source {
+            left: 10px; top: 170px;
+            width: 180px; height: 380px;
+            border-color: #20beff;
+            background: rgba(32,190,255,0.02);
+        }
+        .bnd-source .bnd-label { left: 14px; background: #20beff; color: white; }
+
+        .bnd-azure {
+            left: 245px; top: 20px;
+            width: 1300px; height: 780px;
+            border-color: #0078d4;
+            background: rgba(0,120,212,0.01);
+        }
+        .bnd-azure .bnd-label { left: 14px; background: #0078d4; color: white; }
+
+        .bnd-rg {
+            left: 270px; top: 58px;
+            width: 1250px; height: 720px;
+            border-color: #93c5fd;
+        }
+        .bnd-rg .bnd-label {
+            left: 14px;
+            background: white;
+            color: #0078d4;
+            border: 1.5px solid #93c5fd;
+        }
+
+        /* Service nodes */
+        .node {
+            position: absolute;
+            background: white;
+            border-radius: 12px;
+            border: 1.5px solid #e5e7eb;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            text-align: center;
+            padding: 18px 14px;
+        }
+        .node img {
+            width: 44px;
+            height: 44px;
+            margin-bottom: 6px;
+            object-fit: contain;
+        }
+        .node h3 { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+        .node .node-sub { font-size: 10px; color: #6b7280; margin-bottom: 12px; }
+
+        /* Inner boxes */
+        .inner-box {
+            border: 1.5px solid;
+            border-radius: 6px;
+            padding: 10px 12px;
+            text-align: left;
+            margin-bottom: 8px;
+        }
+        .inner-title {
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chip {
+            display: inline-block;
+            font-size: 9px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            margin: 2px;
+            font-weight: 500;
+        }
+        .tree {
+            font-family: 'Cascadia Code', Consolas, monospace;
+            font-size: 10px;
+            line-height: 1.8;
+            color: #374151;
+        }
+        .tree .f { color: #0078d4; font-weight: 600; }
+
+        /* Arrow labels */
+        .arrow-label {
+            position: absolute;
+            font-size: 9px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 3px;
+            white-space: nowrap;
+            z-index: 20;
+        }
+
+        /* SVG arrows */
+        .arrows {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* Positions */
+        .node-kaggle  { left: 18px;  top: 220px; width: 160px; }
+        .node-adf     { left: 290px; top: 160px; width: 200px; }
+        .node-lake    { left: 545px; top: 90px;  width: 260px; height: 530px; }
+        .node-dbricks { left: 870px; top: 90px;  width: 280px; height: 580px; }
+        .node-pbi     { left: 1220px; top: 160px; width: 220px; }
+
+        /* Databricks special border */
+        .node-dbricks { border-color: #FF3621; border-width: 2px; }
+
+        /* Datasets section */
+        .datasets-info {
+            margin: 0 auto 30px;
+            max-width: 1500px;
+        }
+        .datasets-info h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .datasets-info h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: #0078d4; }
+        .ds-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .ds-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .ds-card h4 { font-size: 13px; font-weight: 600; color: #0078d4; margin-bottom: 6px; }
+        .ds-card p { font-size: 11px; color: #4b5563; line-height: 1.6; }
+        .ds-card .ds-meta { font-size: 10px; color: #9ca3af; margin-top: 8px; }
+
+        /* Tech stack */
+        .tech-stack {
+            margin: 0 auto 30px;
+            max-width: 1500px;
+        }
+        .tech-stack h2 {
+            font-size: 16px; font-weight: 600; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .tech-stack h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: #FF3621; }
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+        }
+        .tech-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+        .tech-card h5 { font-size: 11px; font-weight: 600; color: #1a1a2e; margin-bottom: 3px; }
+        .tech-card p { font-size: 10px; color: #6b7280; }
+        .tech-card .tech-role { font-size: 9px; color: white; background: #0078d4; border-radius: 3px; padding: 1px 6px; display: inline-block; margin-top: 6px; }
+        .tech-card .tech-role.dbk { background: #FF3621; }
+        .tech-card .tech-role.pbi { background: #F2C811; color: #1a1a2e; }
+
+        /* Deliverables */
+        .deliverables {
+            margin: 0 auto 30px;
+            max-width: 1500px;
+        }
+        .deliverables h2 {
+            font-size: 16px; font-weight: 600; margin-bottom: 14px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .deliverables h2 .dot { width: 8px; height: 8px; border-radius: 50%; background: #0078d4; }
+        .del-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+        .del-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+        .del-card .del-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: #0078d4;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0 auto 8px;
+        }
+        .del-card h5 { font-size: 11px; font-weight: 600; color: #1a1a2e; margin-bottom: 3px; }
+        .del-card p { font-size: 10px; color: #6b7280; }
+
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #9ca3af;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <!-- Title -->
+    <div class="title-bar">
+        <h1>Arquitectura de Datos &mdash; Proyecto Final</h1>
+        <div class="sub">Dashboard de Marketing Digital y Redes Sociales con Azure + Databricks + PowerBI</div>
+        <p>Especializacion Azure &middot; 2026</p>
+    </div>
+
+    <!-- DIAGRAM -->
+    <div class="diagram">
+
+        <!-- SVG Arrows -->
+        <svg class="arrows" viewBox="0 0 1560 820">
+            <defs>
+                <marker id="ah" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#0078d4"/>
+                </marker>
+                <marker id="ahg" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#059669"/>
+                </marker>
+                <marker id="ahr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#FF3621"/>
+                </marker>
+                <marker id="ahp" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#F2C811"/>
+                </marker>
+            </defs>
+
+            <!-- Kaggle → ADF -->
+            <line x1="180" y1="370" x2="288" y2="310" stroke="#20beff" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+
+            <!-- ADF → Data Lake RAW -->
+            <path d="M 492 300 L 543 300" stroke="#0078d4" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+
+            <!-- Data Lake → Databricks -->
+            <path d="M 807 360 L 868 360" stroke="#FF3621" stroke-width="2.5" fill="none" marker-end="url(#ahr)"/>
+
+            <!-- Databricks → PowerBI -->
+            <path d="M 1152 360 L 1218 360" stroke="#F2C811" stroke-width="2.5" fill="none" marker-end="url(#ahp)"/>
+
+            <!-- Databricks escribe de vuelta al Data Lake -->
+            <path d="M 870 520 C 800 540, 810 500, 807 480" stroke="#FF3621" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#ahr)"/>
+        </svg>
+
+        <!-- Arrow labels -->
+        <div class="arrow-label" style="left:186px; top:318px; background:#e0f7ff; color:#0077b6;">CSV Upload</div>
+        <div class="arrow-label" style="left:496px; top:278px; background:#e0f2fe; color:#0369a1;">Copy to RAW</div>
+        <div class="arrow-label" style="left:808px; top:338px; background:#fee2e2; color:#b91c1c;">Read RAW</div>
+        <div class="arrow-label" style="left:808px; top:500px; background:#fee2e2; color:#b91c1c; font-size:8px;">Write Delta</div>
+        <div class="arrow-label" style="left:1156px; top:338px; background:#fef9c3; color:#854d0e;">SQL Endpoint</div>
+
+        <!-- Boundaries -->
+        <div class="bnd bnd-source"><span class="bnd-label">ORIGEN DE DATOS</span></div>
+        <div class="bnd bnd-azure"><span class="bnd-label">Microsoft Azure</span></div>
+        <div class="bnd bnd-rg"><span class="bnd-label">Resource Group: rg-datalake-adf</span></div>
+
+        <!-- ====== KAGGLE NODE ====== -->
+        <div class="node node-kaggle">
+            <img src="https://www.vectorlogo.zone/logos/kaggle/kaggle-icon.svg" alt="Kaggle">
+            <h3>Kaggle</h3>
+            <div class="node-sub">Datasets publicos (CSV)</div>
+            <div class="inner-box" style="border-color:#20beff; background:#f0faff;">
+                <div class="inner-title" style="color:#0077b6;">Datasets</div>
+                <div>
+                    <span class="chip" style="background:#e0f7ff; color:#0077b6;">Campaign Performance</span>
+                    <span class="chip" style="background:#e0f7ff; color:#0077b6;">Social Engagement</span>
+                </div>
+                <div style="font-size:9px; color:#9ca3af; margin-top:6px;">220K+ registros totales</div>
+            </div>
+        </div>
+
+        <!-- ====== ADF NODE ====== -->
+        <div class="node node-adf">
+            <img src="https://raw.githubusercontent.com/benc-uk/icon-collection/master/azure-icons/Data-Factory.svg" alt="Azure Data Factory">
+            <h3>Azure Data Factory</h3>
+            <div class="node-sub">Orquestacion e Ingesta</div>
+
+            <div class="inner-box" style="border-color:#93c5fd; background:#f0f9ff;">
+                <div class="inner-title">
+                    <span style="color:#0369a1;">Copy Activity</span>
+                    <span class="chip" style="background:#dbeafe; color:#0369a1;">CSV</span>
+                </div>
+                <div>
+                    <span class="chip" style="background:#dbeafe; color:#1e40af;">Copy_Campaigns</span>
+                    <span class="chip" style="background:#dbeafe; color:#1e40af;">Copy_Engagement</span>
+                </div>
+                <div style="font-size:9px; color:#93c5fd; margin-top:4px;">Kaggle &rarr; Data Lake RAW</div>
+            </div>
+        </div>
+
+        <!-- ====== DATA LAKE NODE ====== -->
+        <div class="node node-lake">
+            <img src="https://raw.githubusercontent.com/benc-uk/icon-collection/master/azure-icons/Data-Lake-Storage-Gen1.svg" alt="ADLS Gen2">
+            <h3>Azure Data Lake Gen2</h3>
+            <div class="node-sub">Almacenamiento Central</div>
+
+            <!-- RAW -->
+            <div class="inner-box" style="border-color:#93c5fd; background:#f0f9ff;">
+                <div class="inner-title">
+                    <span style="color:#0369a1;">Capa RAW (Bronze)</span>
+                    <span class="chip" style="background:#dbeafe; color:#0369a1;">CSV</span>
+                </div>
+                <div style="font-size:10px; color:#6b7280; margin-bottom:4px;">Copia exacta de Kaggle</div>
+                <div class="tree">
+                    <span class="f">/raw/</span><br>
+                    &nbsp;&nbsp;+-- <span class="f">campaigns/</span>campaigns.csv<br>
+                    &nbsp;&nbsp;+-- <span class="f">engagement/</span>engagement.csv
+                </div>
+            </div>
+
+            <div style="text-align:center; margin:5px 0; font-size:9px; color:#FF3621; font-weight:600; letter-spacing:1px;">
+                &#9660; Databricks escribe aqui &#9660;
+            </div>
+
+            <!-- CURATED / DELTA -->
+            <div class="inner-box" style="border-color:#FF3621; background:#fff5f5;">
+                <div class="inner-title">
+                    <span style="color:#b91c1c;">Capa Silver + Gold</span>
+                    <span class="chip" style="background:#fee2e2; color:#b91c1c;">DELTA</span>
+                </div>
+                <div style="font-size:10px; color:#6b7280; margin-bottom:4px;">Tablas Delta creadas por Databricks</div>
+                <div class="tree">
+                    <span class="f">/curated/</span><br>
+                    &nbsp;&nbsp;+-- <span class="f">silver/</span>campaigns_clean<br>
+                    &nbsp;&nbsp;+-- <span class="f">silver/</span>engagement_clean<br>
+                    &nbsp;&nbsp;+-- <span class="f">gold/</span>kpis_campanas<br>
+                    &nbsp;&nbsp;+-- <span class="f">gold/</span>kpis_engagement
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== DATABRICKS NODE ====== -->
+        <div class="node node-dbricks">
+            <img src="https://www.vectorlogo.zone/logos/databricks/databricks-icon.svg" alt="Databricks">
+            <h3>Azure Databricks</h3>
+            <div class="node-sub">Procesamiento + Transformacion + Analisis</div>
+
+            <!-- Unity Catalog -->
+            <div class="inner-box" style="border-color:#FF3621; background:#fff5f5;">
+                <div class="inner-title">
+                    <span style="color:#b91c1c;">Unity Catalog</span>
+                    <span class="chip" style="background:#fee2e2; color:#b91c1c;">Governance</span>
+                </div>
+                <div>
+                    <span class="chip" style="background:#fee2e2; color:#b91c1c;">Catalogo</span>
+                    <span class="chip" style="background:#fee2e2; color:#b91c1c;">Esquemas</span>
+                    <span class="chip" style="background:#fee2e2; color:#b91c1c;">Permisos</span>
+                </div>
+            </div>
+
+            <!-- RDV Bronze -->
+            <div class="inner-box" style="border-color:#93c5fd; background:#f0f9ff;">
+                <div class="inner-title">
+                    <span style="color:#0369a1;">RDV - Raw Data Vault</span>
+                    <span class="chip" style="background:#dbeafe; color:#0369a1;">Bronze</span>
+                </div>
+                <div style="font-size:10px; color:#6b7280;">Lectura de CSV desde ADLS Gen2</div>
+                <div style="font-size:9px; color:#93c5fd; margin-top:2px;">Sin transformacion, datos crudos</div>
+            </div>
+
+            <!-- UDV Silver -->
+            <div class="inner-box" style="border-color:#6ee7b7; background:#f0fdf4;">
+                <div class="inner-title">
+                    <span style="color:#065f46;">UDV - Unified Data Vault</span>
+                    <span class="chip" style="background:#d1fae5; color:#065f46;">Silver</span>
+                </div>
+                <div style="font-size:10px; color:#6b7280;">Limpieza, estandarizacion, deduplicacion</div>
+                <div>
+                    <span class="chip" style="background:#d1fae5; color:#065f46;">Limpiar $</span>
+                    <span class="chip" style="background:#d1fae5; color:#065f46;">Cast tipos</span>
+                    <span class="chip" style="background:#d1fae5; color:#065f46;">Filtrar nulos</span>
+                </div>
+            </div>
+
+            <!-- DDV Gold -->
+            <div class="inner-box" style="border-color:#fbbf24; background:#fffbeb;">
+                <div class="inner-title">
+                    <span style="color:#92400e;">DDV - Derived Data Vault</span>
+                    <span class="chip" style="background:#fef3c7; color:#92400e;">Gold</span>
+                </div>
+                <div style="font-size:10px; color:#6b7280;">Agregaciones, KPIs, tablas para BI</div>
+                <div>
+                    <span class="chip" style="background:#fef3c7; color:#92400e;">ROI x campana</span>
+                    <span class="chip" style="background:#fef3c7; color:#92400e;">Engagement x topic</span>
+                    <span class="chip" style="background:#fef3c7; color:#92400e;">KPIs</span>
+                </div>
+            </div>
+
+            <!-- SQL Warehouse -->
+            <div class="inner-box" style="border-color:#c4b5fd; background:#faf5ff;">
+                <div class="inner-title">
+                    <span style="color:#5b21b6;">SQL Warehouse</span>
+                    <span class="chip" style="background:#ede9fe; color:#5b21b6;">Endpoint</span>
+                </div>
+                <div style="font-size:10px; color:#6b7280;">Conexion directa a PowerBI</div>
+            </div>
+        </div>
+
+        <!-- ====== POWER BI NODE ====== -->
+        <div class="node node-pbi">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg" alt="Power BI">
+            <h3>Power BI</h3>
+            <div class="node-sub">Dashboard Interactivo</div>
+
+            <div class="inner-box" style="border-color:#F2C811; background:#fffbeb;">
+                <div class="inner-title" style="color:#854d0e;">Paginas</div>
+                <div>
+                    <span class="chip" style="background:#fef9c3; color:#854d0e;">KPIs Campanas</span>
+                    <span class="chip" style="background:#fef9c3; color:#854d0e;">Engagement Social</span>
+                    <span class="chip" style="background:#fef9c3; color:#854d0e;">Resumen Ejecutivo</span>
+                </div>
+            </div>
+
+            <div class="inner-box" style="border-color:#F2C811; background:#fffbeb;">
+                <div class="inner-title" style="color:#854d0e;">Conexion</div>
+                <div style="font-size:10px; color:#6b7280;">
+                    Via Databricks SQL Warehouse<br>
+                    <span style="font-size:9px;">(Partner Connect / ODBC)</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Datasets Info -->
+    <div class="datasets-info">
+        <h2><div class="dot"></div> Datasets Utilizados</h2>
+        <div class="ds-grid">
+            <div class="ds-card">
+                <h4>Marketing Campaign Performance</h4>
+                <p>Dataset con 200,000 registros de campanas de marketing digital. Incluye metricas de clicks, impressions, engagement score, conversion rate, ROI, costo de adquisicion, segmentacion de audiencia y canales utilizados.</p>
+                <div class="ds-meta">200,000 filas &middot; 16 columnas &middot; Kaggle &middot; CC0 Public Domain</div>
+            </div>
+            <div class="ds-card">
+                <h4>Social Media Engagement 2025</h4>
+                <p>Dataset con 20,000 registros de publicaciones en redes sociales. Incluye likes, comments, shares, engagement rate, datos demograficos del usuario, tipo de contenido, dispositivo y plataforma.</p>
+                <div class="ds-meta">20,000 filas &middot; 22 columnas &middot; Kaggle &middot; MIT License</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tech Stack -->
+    <div class="tech-stack">
+        <h2><div class="dot"></div> Herramientas y Tecnologias</h2>
+        <div class="tech-grid">
+            <div class="tech-card">
+                <h5>Azure Data Factory</h5>
+                <p>Orquestacion e ingesta de datos (Copy Activity)</p>
+                <span class="tech-role">Ingesta</span>
+            </div>
+            <div class="tech-card">
+                <h5>Data Lake Gen2</h5>
+                <p>Almacenamiento por capas (RAW + Delta tables)</p>
+                <span class="tech-role">Storage</span>
+            </div>
+            <div class="tech-card">
+                <h5>Azure Databricks</h5>
+                <p>Procesamiento Spark: RDV, UDV, DDV (Bronze/Silver/Gold)</p>
+                <span class="tech-role dbk">Transformacion</span>
+            </div>
+            <div class="tech-card">
+                <h5>Unity Catalog</h5>
+                <p>Gobernanza de datos, catalogos y permisos</p>
+                <span class="tech-role dbk">Governance</span>
+            </div>
+            <div class="tech-card">
+                <h5>Power BI</h5>
+                <p>Dashboard interactivo con KPIs de negocio</p>
+                <span class="tech-role pbi">Visualizacion</span>
+            </div>
+            <div class="tech-card">
+                <h5>Python / PySpark</h5>
+                <p>Notebooks para transformacion y analisis</p>
+                <span class="tech-role dbk">Notebooks</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deliverables -->
+    <div class="deliverables">
+        <h2><div class="dot"></div> Entregables del Proyecto</h2>
+        <div class="del-grid">
+            <div class="del-card">
+                <div class="del-num">1</div>
+                <h5>Arquitectura</h5>
+                <p>Diagrama del caso de uso propuesto</p>
+            </div>
+            <div class="del-card">
+                <div class="del-num">2</div>
+                <h5>Modelo de Datos</h5>
+                <p>Tablas Delta en Unity Catalog (Bronze/Silver/Gold)</p>
+            </div>
+            <div class="del-card">
+                <div class="del-num">3</div>
+                <h5>Pasos de Ejecucion</h5>
+                <p>Guia de la solucion implementada</p>
+            </div>
+            <div class="del-card">
+                <div class="del-num">4</div>
+                <h5>Dashboard</h5>
+                <p>PowerBI conectado a Databricks</p>
+            </div>
+            <div class="del-card">
+                <div class="del-num">5</div>
+                <h5>Lecciones</h5>
+                <p>Problemas encontrados y soluciones</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        Proyecto Final &middot; Especializacion Azure &middot; Dashboard Marketing Digital + Redes Sociales &middot; ADF + Data Lake Gen2 + Databricks + PowerBI
+    </div>
+
+</div>
+</body>
+</html>

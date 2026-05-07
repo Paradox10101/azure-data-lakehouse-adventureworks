@@ -1,0 +1,20 @@
+{
+    "name": "DS_Parquet_Orders_Curated",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_ADLS_DataLake",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "Parquet",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "folderPath": "orders_clean",
+                "fileSystem": "curated"
+            },
+            "compressionCodec": "snappy"
+        },
+        "schema": []
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "name": "SqlServerOrigen",
+    "type": "Microsoft.DataFactory/factories/linkedservices",
+    "properties": {
+        "annotations": [],
+        "type": "SqlServer",
+        "typeProperties": {
+            "server": "<LOCAL_SQL_SERVER>",
+            "database": "AdventureWorks2014",
+            "encrypt": "optional",
+            "trustServerCertificate": false,
+            "authenticationType": "SQL",
+            "userName": "azuredata",
+            "encryptedCredential": "<REDACTED_SEE_README>"
+        },
+        "connectVia": {
+            "referenceName": "integrationRuntimeOrigen",
+            "type": "IntegrationRuntimeReference"
+        }
+    }
+}

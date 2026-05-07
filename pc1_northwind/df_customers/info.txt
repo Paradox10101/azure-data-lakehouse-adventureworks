@@ -1,0 +1,6 @@
+selected resource name:		DF_Transform_Customers
+selected resource type:		dataflow
+fábrica name:			adf-northwind-7806
+fábrica location:		eastus
+subscription id:		5ca045eb-3872-40a0-97ec-639b7ae0281d
+time of download (UTC):		Sun, 22 Mar 2026 20:57:53 GMT

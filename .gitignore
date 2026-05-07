@@ -1,0 +1,60 @@
+# Secrets and credentials
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*credentials*.json
+*secret*.json
+
+# Azure local cache and state
+.azure/
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl
+*.tfvars
+!*.tfvars.example
+
+# Databricks
+.databricks/
+*.dbutils
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.python-version
+
+# Power BI temporary
+~$*.pbix
+*.bak.pbix
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# OS
+desktop.ini
+
+# Local data exports / large files (en caso de regenerar)
+data/raw/*.parquet
+data/processed/
+data/landing/
+
+# Logs
+*.log
+logs/
+
+# Personal notes (no compartir)
+NOTAS_PERSONALES.md
+TODO_PERSONAL.md

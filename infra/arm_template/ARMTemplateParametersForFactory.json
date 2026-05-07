@@ -1,0 +1,27 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "value": "<ADF_FACTORY_NAME>"
+        },
+        "SqlServerOrigen_password": {
+            "value": ""
+        },
+        "AzureDataLakeStorageDestino_accountKey": {
+            "value": ""
+        },
+        "SqlServerOrigen_properties_typeProperties_server": {
+            "value": "<LOCAL_SQL_SERVER>"
+        },
+        "SqlServerOrigen_properties_typeProperties_database": {
+            "value": "AdventureWorks2014"
+        },
+        "SqlServerOrigen_properties_typeProperties_userName": {
+            "value": "azuredata"
+        },
+        "AzureDataLakeStorageDestino_properties_typeProperties_url": {
+            "value": "https://<ADLS_STORAGE_ACCOUNT>.dfs.core.windows.net/"
+        }
+    }
+}

@@ -1,0 +1,6 @@
+selected resource name:		Raw
+selected resource type:		pipeline
+fábrica name:			<ADF_FACTORY_NAME>
+fábrica location:		centralus
+subscription id:		<AZURE_SUBSCRIPTION_ID>
+time of download (UTC):		Tue, 14 Apr 2026 04:24:54 GMT

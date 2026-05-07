@@ -1,0 +1,7 @@
+{
+    "name": "IROnPremise",
+    "properties": {
+        "type": "SelfHosted",
+        "description": "Conexion a SQL Server local"
+    }
+}

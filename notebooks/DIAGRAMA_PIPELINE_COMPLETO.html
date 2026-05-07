@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pipeline de datos - RAW → Staging → Analytics</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f8f9fa;padding:30px 20px;color:#1a1a2e}
+.page{max-width:1600px;margin:0 auto}
+h1{font-size:24px;font-weight:600;text-align:center;margin-bottom:4px}
+.sub{text-align:center;font-size:13px;color:#0078d4;margin-bottom:30px}
+
+/* Layer sections */
+.layer-section{margin-bottom:40px;background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.05);border-left:5px solid}
+.layer-raw{border-color:#3b82f6}
+.layer-staging{border-color:#10b981}
+.layer-analytics{border-color:#f59e0b}
+
+.layer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #e5e7eb}
+.layer-title{font-size:20px;font-weight:700}
+.layer-raw .layer-title{color:#1e40af}
+.layer-staging .layer-title{color:#065f46}
+.layer-analytics .layer-title{color:#92400e}
+
+.layer-tag{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;text-transform:uppercase;letter-spacing:1px}
+.layer-raw .layer-tag{background:#dbeafe;color:#1e40af}
+.layer-staging .layer-tag{background:#d1fae5;color:#065f46}
+.layer-analytics .layer-tag{background:#fef3c7;color:#92400e}
+
+.layer-desc{font-size:13px;color:#6b7280;margin-bottom:20px;line-height:1.6}
+
+.tables-grid{display:grid;gap:16px}
+.tables-raw{grid-template-columns:repeat(5,1fr)}
+.tables-staging{grid-template-columns:repeat(4,1fr)}
+.tables-analytics{grid-template-columns:repeat(4,1fr)}
+
+.tbl{border-radius:8px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,0.06);border:1px solid #e5e7eb}
+.tbl-header{padding:10px 14px;color:#fff;font-weight:700;font-size:12px;text-align:center}
+.tbl-raw .tbl-header{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+.tbl-staging .tbl-header{background:linear-gradient(135deg,#10b981,#059669)}
+.tbl-analytics .tbl-header{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.tbl-dim .tbl-header{background:linear-gradient(135deg,#8b5cf6,#7c3aed)}
+.tbl-date .tbl-header{background:linear-gradient(135deg,#06b6d4,#0891b2)}
+
+.tbl-body{padding:0;background:#fff}
+.col-row{font-size:11px;padding:6px 12px;border-bottom:1px solid #f3f4f6;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.col-row:last-child{border-bottom:none}
+.col-name{font-family:'Cascadia Code',Consolas,monospace;color:#0078d4;font-size:10px}
+.col-type{color:#9ca3af;font-size:9px;font-family:'Cascadia Code',Consolas,monospace}
+.col-row.pk{background:#fef9c3}
+.col-row.pk .col-name{color:#854d0e;font-weight:700}
+.col-row.fk{background:#dbeafe}
+.col-row.fk .col-name{color:#1e40af;font-weight:600}
+.col-row.new{background:#dcfce7}
+.col-row.new .col-name{color:#065f46;font-weight:600}
+.col-row.measure{background:#fed7aa}
+.col-row.measure .col-name{color:#9a3412;font-weight:600}
+
+/* Transformation arrows between layers */
+.transformation{background:linear-gradient(90deg,#f9fafb,#fff,#f9fafb);margin:20px auto;max-width:1400px;padding:16px 30px;border-radius:8px;border:1px dashed #cbd5e1}
+.trans-title{font-size:13px;font-weight:700;color:#0078d4;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.trans-title .arrow{background:#0078d4;color:#fff;padding:2px 10px;border-radius:4px;font-size:11px}
+.trans-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:#4b5563}
+.trans-list li{list-style:none;padding:4px 0;padding-left:18px;position:relative}
+.trans-list li:before{content:"▸";position:absolute;left:4px;color:#0078d4}
+.trans-list code{background:#f3f4f6;padding:1px 5px;border-radius:3px;font-size:10px;color:#0078d4}
+
+/* Legend */
+.legend{display:flex;gap:20px;justify-content:center;margin-top:20px;flex-wrap:wrap;padding:16px;background:#fff;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,0.05)}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#4b5563}
+.legend-box{width:14px;height:14px;border-radius:3px}
+.lb-pk{background:#fef9c3;border:1px solid #eab308}
+.lb-fk{background:#dbeafe;border:1px solid #3b82f6}
+.lb-new{background:#dcfce7;border:1px solid #10b981}
+.lb-measure{background:#fed7aa;border:1px solid #f59e0b}
+
+/* Note */
+.note{background:#eff6ff;border-left:3px solid #0078d4;padding:12px 16px;border-radius:6px;font-size:12px;color:#1e40af;margin-top:14px}
+.note strong{color:#1e3a8a}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Pipeline de Datos - Columnas por Capa</h1>
+<div class="sub">RAW → Staging → Analytics | AdventureWorks</div>
+
+<!-- Legend -->
+<div class="legend">
+<div class="legend-item"><div class="legend-box lb-pk"></div>Primary Key</div>
+<div class="legend-item"><div class="legend-box lb-fk"></div>Foreign Key</div>
+<div class="legend-item"><div class="legend-box lb-new"></div>Columna nueva/derivada</div>
+<div class="legend-item"><div class="legend-box lb-measure"></div>Medida (fact)</div>
+</div>
+
+<!-- CAPA RAW -->
+<div class="layer-section layer-raw">
+<div class="layer-header">
+<span class="layer-title">Capa RAW (Bronze / RDV)</span>
+<span class="layer-tag">Parquet · Copia desde SQL</span>
+</div>
+<div class="layer-desc">Copia exacta de las tablas originales de AdventureWorks en formato Parquet. Los nombres de columnas estan en PascalCase como vienen del SQL Server. No se aplica ninguna transformacion.</div>
+
+<div class="tables-grid tables-raw">
+
+<!-- SalesOrderHeader -->
+<div class="tbl tbl-raw">
+<div class="tbl-header">SalesOrderHeader</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">SalesOrderID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">OrderDate</span><span class="col-type">datetime</span></div>
+<div class="col-row"><span class="col-name">DueDate</span><span class="col-type">datetime</span></div>
+<div class="col-row"><span class="col-name">ShipDate</span><span class="col-type">datetime</span></div>
+<div class="col-row"><span class="col-name">Status</span><span class="col-type">tinyint</span></div>
+<div class="col-row"><span class="col-name">OnlineOrderFlag</span><span class="col-type">bit</span></div>
+<div class="col-row"><span class="col-name">CustomerID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">SubTotal</span><span class="col-type">money</span></div>
+<div class="col-row"><span class="col-name">TaxAmt</span><span class="col-type">money</span></div>
+<div class="col-row"><span class="col-name">TotalDue</span><span class="col-type">money</span></div>
+</div>
+</div>
+
+<!-- SalesOrderDetail -->
+<div class="tbl tbl-raw">
+<div class="tbl-header">SalesOrderDetail</div>
+<div class="tbl-body">
+<div class="col-row fk"><span class="col-name">SalesOrderID</span><span class="col-type">int</span></div>
+<div class="col-row pk"><span class="col-name">SalesOrderDetailID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">ProductID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">OrderQty</span><span class="col-type">smallint</span></div>
+<div class="col-row"><span class="col-name">UnitPrice</span><span class="col-type">money</span></div>
+<div class="col-row"><span class="col-name">UnitPriceDiscount</span><span class="col-type">money</span></div>
+<div class="col-row"><span class="col-name">LineTotal</span><span class="col-type">numeric</span></div>
+</div>
+</div>
+
+<!-- Customer -->
+<div class="tbl tbl-raw">
+<div class="tbl-header">Customer</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">CustomerID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">PersonID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">StoreID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">TerritoryID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">AccountNumber</span><span class="col-type">varchar</span></div>
+</div>
+</div>
+
+<!-- Person -->
+<div class="tbl tbl-raw">
+<div class="tbl-header">Person</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">BusinessEntityID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">PersonType</span><span class="col-type">nchar</span></div>
+<div class="col-row"><span class="col-name">FirstName</span><span class="col-type">nvarchar</span></div>
+<div class="col-row"><span class="col-name">MiddleName</span><span class="col-type">nvarchar</span></div>
+<div class="col-row"><span class="col-name">LastName</span><span class="col-type">nvarchar</span></div>
+<div class="col-row"><span class="col-name">EmailPromotion</span><span class="col-type">int</span></div>
+</div>
+</div>
+
+<!-- Product -->
+<div class="tbl tbl-raw">
+<div class="tbl-header">Product</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">ProductID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">Name</span><span class="col-type">nvarchar</span></div>
+<div class="col-row"><span class="col-name">ProductNumber</span><span class="col-type">nvarchar</span></div>
+<div class="col-row"><span class="col-name">Color</span><span class="col-type">nvarchar</span></div>
+<div class="col-row"><span class="col-name">StandardCost</span><span class="col-type">money</span></div>
+<div class="col-row"><span class="col-name">ListPrice</span><span class="col-type">money</span></div>
+<div class="col-row"><span class="col-name">Size</span><span class="col-type">nvarchar</span></div>
+<div class="col-row"><span class="col-name">Weight</span><span class="col-type">decimal</span></div>
+<div class="col-row"><span class="col-name">ProductSubcategoryID</span><span class="col-type">int</span></div>
+<div class="col-row"><span class="col-name">SellStartDate</span><span class="col-type">datetime</span></div>
+<div class="col-row"><span class="col-name">SellEndDate</span><span class="col-type">datetime</span></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- TRANSFORMACION RAW -> STAGING -->
+<div class="transformation">
+<div class="trans-title"><span class="arrow">RAW → STAGING</span> Transformaciones aplicadas</div>
+<ul class="trans-list">
+<li><strong>JOIN:</strong> <code>SalesOrderHeader + SalesOrderDetail</code> por <code>SalesOrderID</code> (INNER)</li>
+<li><strong>JOIN:</strong> <code>Customer + Person</code> por <code>PersonID = BusinessEntityID</code> (LEFT)</li>
+<li><strong>Cast:</strong> money → DECIMAL, bit → BOOLEAN, datetime → DATE</li>
+<li><strong>Rename:</strong> PascalCase → snake_case (ej: SalesOrderID → sales_order_id)</li>
+<li><strong>Limpieza nulos:</strong> Color/Size → "N/A", Weight → 0.0, SubcategoryID → -1</li>
+<li><strong>Derivadas:</strong> full_name (concat), is_store (derivado de StoreID)</li>
+</ul>
+</div>
+
+<!-- CAPA STAGING -->
+<div class="layer-section layer-staging">
+<div class="layer-header">
+<span class="layer-title">Capa STAGING (Silver / UDV)</span>
+<span class="layer-tag">Delta · Limpio y unido</span>
+</div>
+<div class="layer-desc">Datos consolidados: JOINs realizados, tipos estandarizados, nulos manejados, nombres en snake_case. Formato Delta con ACID.</div>
+
+<div class="tables-grid tables-staging">
+
+<!-- stg_sales_order -->
+<div class="tbl tbl-staging">
+<div class="tbl-header">stg_sales_order</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">sales_order_id</span><span class="col-type">INT</span></div>
+<div class="col-row pk"><span class="col-name">sales_order_detail_id</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">order_date</span><span class="col-type">DATE</span></div>
+<div class="col-row"><span class="col-name">due_date</span><span class="col-type">DATE</span></div>
+<div class="col-row"><span class="col-name">ship_date</span><span class="col-type">DATE</span></div>
+<div class="col-row"><span class="col-name">status</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">is_online</span><span class="col-type">BOOLEAN</span></div>
+<div class="col-row"><span class="col-name">customer_id</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">product_id</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">quantity</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">unit_price</span><span class="col-type">DECIMAL(10,2)</span></div>
+<div class="col-row"><span class="col-name">discount</span><span class="col-type">DECIMAL(5,4)</span></div>
+<div class="col-row"><span class="col-name">line_total</span><span class="col-type">DECIMAL(12,2)</span></div>
+</div>
+</div>
+
+<!-- stg_product -->
+<div class="tbl tbl-staging">
+<div class="tbl-header">stg_product</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">product_id</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">product_name</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">product_number</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">color</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">standard_cost</span><span class="col-type">DECIMAL(10,2)</span></div>
+<div class="col-row"><span class="col-name">list_price</span><span class="col-type">DECIMAL(10,2)</span></div>
+<div class="col-row"><span class="col-name">size</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">weight</span><span class="col-type">DECIMAL(8,2)</span></div>
+<div class="col-row"><span class="col-name">product_subcategory_id</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">sell_start_date</span><span class="col-type">DATE</span></div>
+<div class="col-row"><span class="col-name">sell_end_date</span><span class="col-type">DATE</span></div>
+</div>
+</div>
+
+<!-- stg_customer -->
+<div class="tbl tbl-staging">
+<div class="tbl-header">stg_customer</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">customer_id</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">account_number</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">person_id</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">first_name</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">middle_name</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">last_name</span><span class="col-type">STRING</span></div>
+<div class="col-row new"><span class="col-name">full_name</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">email_promotion</span><span class="col-type">INT</span></div>
+<div class="col-row new"><span class="col-name">is_store</span><span class="col-type">BOOLEAN</span></div>
+</div>
+</div>
+
+<!-- Explanation card -->
+<div style="background:#f9fafb;border:1px dashed #d1d5db;border-radius:8px;padding:14px;font-size:11px;color:#4b5563;display:flex;flex-direction:column;justify-content:center">
+<strong style="color:#0078d4;margin-bottom:6px">Notas</strong>
+<p>Columnas <span style="background:#dcfce7;padding:1px 4px;border-radius:3px">verdes</span> son derivadas (no existen en RAW).</p>
+<p style="margin-top:6px"><strong>full_name:</strong> concat de First + Middle + Last</p>
+<p><strong>is_store:</strong> true si StoreID != null</p>
+<p style="margin-top:6px">dim_date NO tiene staging, se genera directamente en analytics a partir del rango de order_date.</p>
+</div>
+
+</div>
+</div>
+
+<!-- TRANSFORMACION STAGING -> ANALYTICS -->
+<div class="transformation">
+<div class="trans-title"><span class="arrow">STAGING → ANALYTICS</span> Construccion del modelo estrella</div>
+<ul class="trans-list">
+<li><strong>Renombrado:</strong> <code>_id</code> → <code>_key</code> (convencion Kimball)</li>
+<li><strong>dim_product:</strong> proyeccion directa de stg_product</li>
+<li><strong>dim_customer:</strong> proyeccion directa de stg_customer</li>
+<li><strong>fact_sales:</strong> derivado de stg_sales_order + nueva columna <code>date_key</code></li>
+<li><strong>date_key:</strong> <code>date_format(order_date, "yyyyMMdd").cast(INT)</code></li>
+<li><strong>dim_date:</strong> generada con <code>sequence()</code> desde min/max de order_date</li>
+</ul>
+</div>
+
+<!-- CAPA ANALYTICS -->
+<div class="layer-section layer-analytics">
+<div class="layer-header">
+<span class="layer-title">Capa ANALYTICS (Gold / DDV)</span>
+<span class="layer-tag">Delta · Modelo estrella</span>
+</div>
+<div class="layer-desc">Modelo dimensional listo para PowerBI. Una tabla de hechos central (fact_sales) con tres dimensiones (product, customer, date). Las llaves usan el sufijo _key segun convencion Kimball.</div>
+
+<div class="tables-grid tables-analytics">
+
+<!-- fact_sales -->
+<div class="tbl tbl-analytics">
+<div class="tbl-header">fact_sales</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">sales_order_id</span><span class="col-type">INT</span></div>
+<div class="col-row pk"><span class="col-name">sales_order_detail_id</span><span class="col-type">INT</span></div>
+<div class="col-row fk"><span class="col-name">date_key</span><span class="col-type">INT</span></div>
+<div class="col-row fk"><span class="col-name">customer_key</span><span class="col-type">INT</span></div>
+<div class="col-row fk"><span class="col-name">product_key</span><span class="col-type">INT</span></div>
+<div class="col-row measure"><span class="col-name">quantity</span><span class="col-type">INT</span></div>
+<div class="col-row measure"><span class="col-name">unit_price</span><span class="col-type">DECIMAL(10,2)</span></div>
+<div class="col-row measure"><span class="col-name">discount</span><span class="col-type">DECIMAL(5,4)</span></div>
+<div class="col-row measure"><span class="col-name">line_total</span><span class="col-type">DECIMAL(12,2)</span></div>
+<div class="col-row"><span class="col-name">status</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">is_online</span><span class="col-type">BOOLEAN</span></div>
+</div>
+</div>
+
+<!-- dim_product -->
+<div class="tbl tbl-dim">
+<div class="tbl-header">dim_product</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">product_key</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">product_name</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">product_number</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">color</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">standard_cost</span><span class="col-type">DECIMAL(10,2)</span></div>
+<div class="col-row"><span class="col-name">list_price</span><span class="col-type">DECIMAL(10,2)</span></div>
+<div class="col-row"><span class="col-name">size</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">weight</span><span class="col-type">DECIMAL(8,2)</span></div>
+<div class="col-row"><span class="col-name">product_subcategory_id</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">sell_start_date</span><span class="col-type">DATE</span></div>
+<div class="col-row"><span class="col-name">sell_end_date</span><span class="col-type">DATE</span></div>
+</div>
+</div>
+
+<!-- dim_customer -->
+<div class="tbl tbl-dim">
+<div class="tbl-header">dim_customer</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">customer_key</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">account_number</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">person_id</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">first_name</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">middle_name</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">last_name</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">full_name</span><span class="col-type">STRING</span></div>
+<div class="col-row"><span class="col-name">email_promotion</span><span class="col-type">INT</span></div>
+<div class="col-row"><span class="col-name">is_store</span><span class="col-type">BOOLEAN</span></div>
+</div>
+</div>
+
+<!-- dim_date -->
+<div class="tbl tbl-date">
+<div class="tbl-header">dim_date</div>
+<div class="tbl-body">
+<div class="col-row pk"><span class="col-name">date_key</span><span class="col-type">INT (YYYYMMDD)</span></div>
+<div class="col-row new"><span class="col-name">fecha</span><span class="col-type">DATE</span></div>
+<div class="col-row new"><span class="col-name">anio</span><span class="col-type">INT</span></div>
+<div class="col-row new"><span class="col-name">mes</span><span class="col-type">INT</span></div>
+<div class="col-row new"><span class="col-name">dia</span><span class="col-type">INT</span></div>
+<div class="col-row new"><span class="col-name">trimestre</span><span class="col-type">INT</span></div>
+<div class="col-row new"><span class="col-name">nombre_mes</span><span class="col-type">STRING</span></div>
+<div class="col-row new"><span class="col-name">nombre_dia</span><span class="col-type">STRING</span></div>
+<div class="col-row new"><span class="col-name">dia_semana</span><span class="col-type">INT</span></div>
+</div>
+</div>
+
+</div>
+
+<div class="note"><strong>Nota:</strong> Todas las columnas de <code>dim_date</code> son derivadas (no existen en el origen). Se generan a partir de las fechas presentes en <code>stg_sales_order.order_date</code>.</div>
+</div>
+
+</div>
+</body>
+</html>

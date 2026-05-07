@@ -1,0 +1,84 @@
+{
+    "name": "DS_SQL_Orders",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "LS_SQLServer_Northwind",
+            "type": "LinkedServiceReference"
+        },
+        "annotations": [],
+        "type": "SqlServerTable",
+        "schema": [
+            {
+                "name": "OrderID",
+                "type": "int",
+                "precision": 10
+            },
+            {
+                "name": "CustomerID",
+                "type": "nchar"
+            },
+            {
+                "name": "EmployeeID",
+                "type": "int",
+                "precision": 10
+            },
+            {
+                "name": "OrderDate",
+                "type": "datetime",
+                "precision": 23,
+                "scale": 3
+            },
+            {
+                "name": "RequiredDate",
+                "type": "datetime",
+                "precision": 23,
+                "scale": 3
+            },
+            {
+                "name": "ShippedDate",
+                "type": "datetime",
+                "precision": 23,
+                "scale": 3
+            },
+            {
+                "name": "ShipVia",
+                "type": "int",
+                "precision": 10
+            },
+            {
+                "name": "Freight",
+                "type": "money",
+                "precision": 19,
+                "scale": 4
+            },
+            {
+                "name": "ShipName",
+                "type": "nvarchar"
+            },
+            {
+                "name": "ShipAddress",
+                "type": "nvarchar"
+            },
+            {
+                "name": "ShipCity",
+                "type": "nvarchar"
+            },
+            {
+                "name": "ShipRegion",
+                "type": "nvarchar"
+            },
+            {
+                "name": "ShipPostalCode",
+                "type": "nvarchar"
+            },
+            {
+                "name": "ShipCountry",
+                "type": "nvarchar"
+            }
+        ],
+        "typeProperties": {
+            "schema": "dbo",
+            "table": "Orders"
+        }
+    }
+}

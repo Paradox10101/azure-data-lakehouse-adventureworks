@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitectura de Datos - Migracion Northwind a Data Lake</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            padding: 30px 20px;
+            color: #1a1a2e;
+        }
+        .page { max-width: 1280px; margin: 0 auto; }
+
+        .title-bar { text-align: center; margin-bottom: 24px; }
+        .title-bar h1 { font-size: 22px; font-weight: 600; color: #1a1a2e; }
+        .title-bar p { font-size: 13px; color: #6b7280; margin-top: 4px; }
+
+        .diagram {
+            position: relative;
+            width: 1240px;
+            height: 680px;
+            margin: 0 auto 30px;
+        }
+
+        .bnd {
+            position: absolute;
+            border: 2px dashed;
+            border-radius: 12px;
+        }
+        .bnd-label {
+            position: absolute;
+            top: -11px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 12px;
+            border-radius: 4px;
+            letter-spacing: 0.3px;
+        }
+        .bnd-onprem {
+            left: 10px; top: 80px;
+            width: 240px; height: 520px;
+            border-color: #6b7280;
+            background: rgba(107,114,128,0.02);
+        }
+        .bnd-onprem .bnd-label { left: 14px; background: #4b5563; color: white; }
+
+        .bnd-azure {
+            left: 320px; top: 20px;
+            width: 910px; height: 640px;
+            border-color: #0078d4;
+            background: rgba(0,120,212,0.01);
+        }
+        .bnd-azure .bnd-label { left: 14px; background: #0078d4; color: white; }
+
+        .bnd-rg {
+            left: 345px; top: 55px;
+            width: 860px; height: 580px;
+            border-color: #93c5fd;
+        }
+        .bnd-rg .bnd-label {
+            left: 14px;
+            background: white;
+            color: #0078d4;
+            border: 1.5px solid #93c5fd;
+        }
+
+        .node {
+            position: absolute;
+            background: white;
+            border-radius: 10px;
+            border: 1.5px solid #e5e7eb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .node-icon { margin: 18px auto 8px; }
+        .node h3 { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+        .node .node-sub { font-size: 10px; color: #6b7280; margin-bottom: 12px; }
+
+        .inner-box {
+            margin: 0 14px 10px;
+            border: 1.5px solid;
+            border-radius: 6px;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        .inner-box .inner-title {
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .chip {
+            display: inline-block;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin: 2px;
+            font-weight: 500;
+        }
+        .tree {
+            font-family: 'Cascadia Code', Consolas, monospace;
+            font-size: 10px;
+            line-height: 1.9;
+            color: #374151;
+        }
+        .tree .f { color: #0078d4; font-weight: 600; }
+
+        .arrow-label {
+            position: absolute;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 3px;
+            white-space: nowrap;
+            z-index: 20;
+        }
+        .arrows {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        .node-sql { left: 30px; top: 130px; width: 200px; height: 430px; }
+        .node-adf { left: 385px; top: 100px; width: 290px; height: 500px; }
+        .node-adls { left: 810px; top: 85px; width: 355px; height: 530px; }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: #4b5563;
+        }
+        .legend-line { width: 30px; height: 0; border-top: 2px dashed; }
+        .legend-box { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; }
+
+        .transform-summary { margin: 0 auto 30px; max-width: 1240px; }
+        .transform-summary h2 { font-size: 16px; font-weight: 600; margin-bottom: 14px; }
+        .tsm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .tsm-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .tsm-card h4 { font-size: 12px; font-weight: 600; color: #0078d4; margin-bottom: 8px; }
+        .tsm-card ul { list-style: none; padding: 0; }
+        .tsm-card li {
+            font-size: 11px;
+            color: #4b5563;
+            padding: 3px 0 3px 14px;
+            position: relative;
+        }
+        .tsm-card li::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 9px;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #0078d4;
+            opacity: 0.4;
+        }
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #9ca3af;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <div class="title-bar">
+        <h1>Arquitectura de Datos &mdash; Migracion Northwind a Azure Data Lake</h1>
+        <p>Edgardo Javier Solis Cornelio &middot; Practica Calificada N&deg;1 &middot; Marzo 2026</p>
+    </div>
+
+    <div class="diagram">
+
+        <!-- SVG Arrows -->
+        <svg class="arrows" viewBox="0 0 1240 680">
+            <defs>
+                <marker id="ah" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#0078d4"/>
+                </marker>
+                <marker id="ahg" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#059669"/>
+                </marker>
+            </defs>
+            <!-- SQL → ADF -->
+            <line x1="232" y1="340" x2="383" y2="340" stroke="#0078d4" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+            <!-- ADF Copy → RAW -->
+            <path d="M 677 280 Q 740 280 740 250 Q 740 230 808 230" stroke="#0078d4" stroke-width="2" fill="none" marker-end="url(#ah)"/>
+            <!-- ADF DataFlow → CURATED -->
+            <path d="M 677 440 Q 740 440 740 465 Q 740 480 808 480" stroke="#059669" stroke-width="2" fill="none" marker-end="url(#ahg)"/>
+        </svg>
+
+        <!-- Arrow labels -->
+        <div class="arrow-label" style="left:268px; top:318px; background:#e0f2fe; color:#0369a1;">Self-Hosted IR</div>
+        <div class="arrow-label" style="left:708px; top:215px; background:#e0f2fe; color:#0369a1;">Copy &rarr; CSV</div>
+        <div class="arrow-label" style="left:700px; top:462px; background:#d1fae5; color:#065f46;">Transform &rarr; Parquet</div>
+
+        <!-- Boundaries -->
+        <div class="bnd bnd-onprem"><span class="bnd-label">ON-PREMISE</span></div>
+        <div class="bnd bnd-azure"><span class="bnd-label">Microsoft Azure</span></div>
+        <div class="bnd bnd-rg"><span class="bnd-label">rg-northwind-lake</span></div>
+
+        <!-- SQL SERVER -->
+        <div class="node node-sql">
+            <div class="node-icon">
+                <svg width="52" height="52" viewBox="0 0 52 52">
+                    <ellipse cx="26" cy="14" rx="19" ry="8" fill="#4b5563" opacity="0.12" stroke="#4b5563" stroke-width="1.5"/>
+                    <path d="M7 14v24" stroke="#4b5563" stroke-width="1.5"/>
+                    <path d="M45 14v24" stroke="#4b5563" stroke-width="1.5"/>
+                    <ellipse cx="26" cy="26" rx="19" ry="7" fill="none" stroke="#4b5563" stroke-width="0.8" opacity="0.25"/>
+                    <ellipse cx="26" cy="38" rx="19" ry="8" fill="#4b5563" opacity="0.08" stroke="#4b5563" stroke-width="1.5"/>
+                </svg>
+            </div>
+            <h3>SQL Server</h3>
+            <div class="node-sub">Base de datos Northwind</div>
+            <div class="inner-box" style="border-color:#d1d5db; background:#f9fafb;">
+                <div class="inner-title" style="color:#374151;">
+                    Tablas Origen
+                    <span style="font-size:9px; color:#9ca3af;">3 tablas</span>
+                </div>
+                <div>
+                    <span class="chip" style="background:#e5e7eb; color:#374151;">dbo.Customers</span>
+                    <span class="chip" style="background:#e5e7eb; color:#374151;">dbo.Orders</span>
+                    <span class="chip" style="background:#e5e7eb; color:#374151;">dbo.[Order Details]</span>
+                </div>
+                <div style="margin-top:10px; font-size:10px; color:#9ca3af;">91 + 830 + 2,155 registros</div>
+            </div>
+            <div style="margin:10px 14px; padding:8px 10px; background:#f3f4f6; border-radius:6px; text-align:left;">
+                <div style="font-size:10px; color:#6b7280; font-weight:600;">SQL Server Local</div>
+                <div style="font-size:10px; color:#4b5563; margin-top:2px;">Self-Hosted Integration Runtime</div>
+            </div>
+        </div>
+
+        <!-- AZURE DATA FACTORY -->
+        <div class="node node-adf">
+            <div class="node-icon">
+                <svg width="52" height="52" viewBox="0 0 52 52">
+                    <rect x="4" y="8" width="44" height="36" rx="5" fill="#0078d4" opacity="0.08" stroke="#0078d4" stroke-width="1.5"/>
+                    <circle cx="16" cy="23" r="5" fill="#0078d4" opacity="0.3" stroke="#0078d4" stroke-width="1.2"/>
+                    <circle cx="36" cy="23" r="5" fill="#0078d4" opacity="0.3" stroke="#0078d4" stroke-width="1.2"/>
+                    <line x1="21" y1="23" x2="31" y2="23" stroke="#0078d4" stroke-width="2"/>
+                    <polygon points="29,20 35,23 29,26" fill="#0078d4"/>
+                    <circle cx="26" cy="35" r="3.5" fill="#0078d4" opacity="0.2" stroke="#0078d4" stroke-width="1"/>
+                </svg>
+            </div>
+            <h3>Azure Data Factory</h3>
+            <div class="node-sub">Orquestacion ETL</div>
+
+            <div style="margin:0 14px 10px; padding:8px 10px; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:6px;">
+                <div style="font-size:10px; color:#0369a1; font-weight:700;">PIPELINE</div>
+                <div style="font-size:11px; color:#1a1a2e; font-weight:500; font-family:Consolas,monospace; margin-top:2px;">PL_Migrar_Northwind_Lake</div>
+            </div>
+
+            <div class="inner-box" style="border-color:#93c5fd; background:#f0f9ff;">
+                <div class="inner-title">
+                    <span style="color:#0369a1;">Fase 1: Copy Activity</span>
+                    <span style="font-size:9px; background:#dbeafe; color:#0369a1; padding:1px 6px; border-radius:3px;">CSV</span>
+                </div>
+                <div>
+                    <span class="chip" style="background:#dbeafe; color:#1e40af;">Copy_Customers</span>
+                    <span class="chip" style="background:#dbeafe; color:#1e40af;">Copy_Orders</span>
+                    <span class="chip" style="background:#dbeafe; color:#1e40af;">Copy_OrderDetails</span>
+                </div>
+                <div style="font-size:9px; color:#93c5fd; margin-top:6px;">Ejecucion en paralelo</div>
+            </div>
+
+            <div class="inner-box" style="border-color:#c4b5fd; background:#faf5ff;">
+                <div class="inner-title">
+                    <span style="color:#5b21b6;">Fase 2: Data Flow</span>
+                    <span style="font-size:9px; background:#ede9fe; color:#5b21b6; padding:1px 6px; border-radius:3px;">Parquet</span>
+                </div>
+                <div>
+                    <span class="chip" style="background:#ede9fe; color:#5b21b6;">DF_Transform_Customers</span>
+                    <span class="chip" style="background:#ede9fe; color:#5b21b6;">DF_Transform_Orders</span>
+                    <span class="chip" style="background:#ede9fe; color:#5b21b6;">DF_Transform_OrderDet.</span>
+                </div>
+                <div style="font-size:9px; color:#c4b5fd; margin-top:6px;">Limpieza + Enriquecimiento</div>
+            </div>
+
+            <div style="margin:8px 14px 14px; text-align:left;">
+                <div style="font-size:10px; color:#9ca3af; font-weight:600; margin-bottom:4px;">Linked Services</div>
+                <span class="chip" style="background:#f3f4f6; color:#6b7280; font-size:9px;">LS_SQLServer_Northwind</span>
+                <span class="chip" style="background:#f3f4f6; color:#6b7280; font-size:9px;">LS_ADLS_DataLake</span>
+            </div>
+        </div>
+
+        <!-- ADLS GEN2 -->
+        <div class="node node-adls">
+            <div class="node-icon">
+                <svg width="52" height="52" viewBox="0 0 52 52">
+                    <ellipse cx="26" cy="13" rx="20" ry="7" fill="#059669" opacity="0.12" stroke="#059669" stroke-width="1.5"/>
+                    <path d="M6 13v26" stroke="#059669" stroke-width="1.5"/>
+                    <path d="M46 13v26" stroke="#059669" stroke-width="1.5"/>
+                    <ellipse cx="26" cy="26" rx="20" ry="6" fill="none" stroke="#059669" stroke-width="0.8" opacity="0.2"/>
+                    <ellipse cx="26" cy="39" rx="20" ry="7" fill="#059669" opacity="0.06" stroke="#059669" stroke-width="1.5"/>
+                </svg>
+            </div>
+            <h3>Azure Data Lake Storage Gen2</h3>
+            <div class="node-sub">Arquitectura Medallion</div>
+
+            <div class="inner-box" style="border-color:#93c5fd; background:#f0f9ff;">
+                <div class="inner-title">
+                    <span style="color:#0369a1;">Capa RAW</span>
+                    <span style="font-size:9px; background:#dbeafe; color:#0369a1; padding:1px 6px; border-radius:3px;">CSV</span>
+                </div>
+                <div style="font-size:10px; color:#6b7280; margin-bottom:8px;">Copia exacta del origen</div>
+                <div class="tree">
+                    <span class="f">/raw/</span><br>
+                    &nbsp;&nbsp;+-- <span class="f">customers/</span>customers.csv<br>
+                    &nbsp;&nbsp;+-- <span class="f">orders/</span>orders.csv<br>
+                    &nbsp;&nbsp;+-- <span class="f">order_details/</span>order_details.csv
+                </div>
+            </div>
+
+            <div style="text-align:center; margin:6px 0; font-size:10px; color:#9ca3af; font-weight:600; letter-spacing:1px;">
+                &#9660; TRANSFORMACION &#9660;
+            </div>
+
+            <div class="inner-box" style="border-color:#6ee7b7; background:#f0fdf4;">
+                <div class="inner-title">
+                    <span style="color:#065f46;">Capa CURATED</span>
+                    <span style="font-size:9px; background:#d1fae5; color:#065f46; padding:1px 6px; border-radius:3px;">PARQUET</span>
+                </div>
+                <div style="font-size:10px; color:#6b7280; margin-bottom:8px;">Datos limpios y enriquecidos</div>
+                <div class="tree">
+                    <span class="f">/curated/</span><br>
+                    &nbsp;&nbsp;+-- <span class="f">customers_clean/</span>*.parquet<br>
+                    &nbsp;&nbsp;+-- <span class="f">orders_clean/</span>*.parquet<br>
+                    &nbsp;&nbsp;+-- <span class="f">order_details_clean/</span>*.parquet<br>
+                    &nbsp;&nbsp;+-- <span class="f">analytics/</span>resumen_ordenes.parquet
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <div class="legend-item">
+            <div class="legend-line" style="border-color:#4b5563;"></div>
+            On-Premise
+        </div>
+        <div class="legend-item">
+            <div class="legend-line" style="border-color:#0078d4;"></div>
+            Azure Cloud / Resource Group
+        </div>
+        <div class="legend-item">
+            <div class="legend-box" style="border-color:#93c5fd; background:#f0f9ff;"></div>
+            Capa RAW (CSV)
+        </div>
+        <div class="legend-item">
+            <div class="legend-box" style="border-color:#6ee7b7; background:#f0fdf4;"></div>
+            Capa CURATED (Parquet)
+        </div>
+        <div class="legend-item">
+            <svg width="30" height="12"><line x1="0" y1="6" x2="24" y2="6" stroke="#0078d4" stroke-width="2" stroke-dasharray="4 3"/><polygon points="24,3 30,6 24,9" fill="#0078d4"/></svg>
+            Flujo de datos
+        </div>
+    </div>
+
+    <!-- Transformations -->
+    <div class="transform-summary">
+        <h2>Detalle de Transformaciones (Data Flows)</h2>
+        <div class="tsm-grid">
+            <div class="tsm-card">
+                <h4>DF_Transform_Customers</h4>
+                <ul>
+                    <li>Filtrar CompanyName nulos</li>
+                    <li>Country a mayusculas</li>
+                    <li>Region NULL a 'N/A'</li>
+                    <li>+ nombre_contacto_upper</li>
+                    <li>+ ubicacion_completa (City, Country)</li>
+                    <li>+ fecha_carga</li>
+                </ul>
+            </div>
+            <div class="tsm-card">
+                <h4>DF_Transform_Orders</h4>
+                <ul>
+                    <li>Filtrar OrderDate nulos</li>
+                    <li>+ anio_orden, mes_orden</li>
+                    <li>+ dias_envio (Shipped - Order)</li>
+                    <li>+ tiene_retraso (booleano)</li>
+                    <li>+ fecha_carga</li>
+                </ul>
+            </div>
+            <div class="tsm-card">
+                <h4>DF_Transform_OrderDetails</h4>
+                <ul>
+                    <li>+ subtotal (Price x Quantity)</li>
+                    <li>+ descuento_aplicado</li>
+                    <li>+ total_linea</li>
+                    <li>Agregacion por OrderID</li>
+                    <li>+ fecha_carga</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Practica Calificada N&deg;1 &middot; Migracion SQL Server On-Premise &rarr; Azure Data Lake Gen2 &middot; Arquitectura Medallion (RAW + CURATED)
+    </div>
+
+</div>
+</body>
+</html>

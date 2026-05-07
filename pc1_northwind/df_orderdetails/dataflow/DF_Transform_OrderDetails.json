@@ -1,0 +1,83 @@
+{
+    "name": "DF_Transform_OrderDetails",
+    "properties": {
+        "type": "MappingDataFlow",
+        "typeProperties": {
+            "sources": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_CSV_OrderDetails_Raw",
+                        "type": "DatasetReference"
+                    },
+                    "name": "SourceOrderDetails"
+                }
+            ],
+            "sinks": [
+                {
+                    "dataset": {
+                        "referenceName": "DS_Parquet_OrderDetails_Curated",
+                        "type": "DatasetReference"
+                    },
+                    "name": "SinkDetailsCurated"
+                },
+                {
+                    "dataset": {
+                        "referenceName": "DS_Parquet_Analytics",
+                        "type": "DatasetReference"
+                    },
+                    "name": "SinkAnalytics"
+                }
+            ],
+            "transformations": [
+                {
+                    "name": "AddCalculations"
+                },
+                {
+                    "name": "AggregateByOrder"
+                }
+            ],
+            "scriptLines": [
+                "source(output(",
+                "          OrderID as short,",
+                "          ProductID as short,",
+                "          UnitPrice as double,",
+                "          Quantity as short,",
+                "          Discount as double",
+                "     ),",
+                "     allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     ignoreNoFilesFound: false) ~> SourceOrderDetails",
+                "SourceOrderDetails derive(subtotal = toDecimal(UnitPrice) * toDecimal(Quantity),",
+                "          descuento_aplicado = toDecimal(UnitPrice) * toDecimal(Quantity) * toDecimal(Discount),",
+                "          total_linea = (toDecimal(UnitPrice) * toDecimal(Quantity)) - (toDecimal(UnitPrice) * toDecimal(Quantity) * toDecimal(Discount)),",
+                "          fecha_carga = currentTimestamp()) ~> AddCalculations",
+                "AddCalculations aggregate(groupBy(OrderID),",
+                "     total_orden = sum(total_linea),",
+                "          cantidad_productos = count(ProductID),",
+                "          descuento_total = sum(descuento_aplicado)) ~> AggregateByOrder",
+                "AddCalculations sink(allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     format: 'parquet',",
+                "     partitionFileNames:['order_details_clean.parquet'],",
+                "     truncate: true,",
+                "     umask: 0022,",
+                "     preCommands: [],",
+                "     postCommands: [],",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true,",
+                "     partitionBy('hash', 1)) ~> SinkDetailsCurated",
+                "AggregateByOrder sink(allowSchemaDrift: true,",
+                "     validateSchema: false,",
+                "     format: 'parquet',",
+                "     partitionFileNames:['resumen_ordenes.parquet'],",
+                "     truncate: true,",
+                "     umask: 0022,",
+                "     preCommands: [],",
+                "     postCommands: [],",
+                "     skipDuplicateMapInputs: true,",
+                "     skipDuplicateMapOutputs: true,",
+                "     partitionBy('hash', 1)) ~> SinkAnalytics"
+            ]
+        }
+    }
+}

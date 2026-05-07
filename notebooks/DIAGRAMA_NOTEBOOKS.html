@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Diagrama de Notebooks - Proyecto Final</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f8f9fa;padding:30px}
+.page{max-width:1200px;margin:0 auto}
+h1{text-align:center;font-size:20px;color:#1a1a2e;margin-bottom:4px}
+.sub{text-align:center;font-size:12px;color:#0078d4;margin-bottom:24px}
+.diagram{position:relative;width:1100px;height:620px;margin:0 auto 30px;background:#fff;border-radius:12px;border:1px solid #e5e7eb;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+
+/* Column headers */
+.col-header{position:absolute;top:12px;font-size:11px;font-weight:700;letter-spacing:0.5px;padding:4px 14px;border-radius:4px;color:#fff}
+.ch-raw{left:60px;background:#3b82f6}
+.ch-stg{left:370px;background:#10b981}
+.ch-ana{left:740px;background:#f59e0b}
+.ch-nb{left:920px;background:#8b5cf6}
+
+/* Vertical lines */
+.vline{position:absolute;top:40px;width:1px;height:560px;border-left:2px dashed}
+.vl1{left:180px;border-color:#bfdbfe}
+.vl2{left:520px;border-color:#a7f3d0}
+.vl3{left:700px;border-color:#fde68a}
+
+/* Labels */
+.layer-label{position:absolute;font-size:9px;font-weight:700;letter-spacing:1px;color:#999;transform:rotate(-90deg)}
+.ll-raw{left:-5px;top:260px;color:#3b82f6}
+.ll-stg{left:195px;top:260px;color:#10b981}
+.ll-ana{left:535px;top:260px;color:#f59e0b}
+
+/* Nodes */
+.node{position:absolute;border-radius:8px;padding:10px 14px;text-align:center;font-size:11px;border:2px solid;box-shadow:0 1px 6px rgba(0,0,0,0.08)}
+.node b{display:block;font-size:12px;margin-bottom:2px}
+.node small{font-size:9px;color:#6b7280;display:block}
+
+/* RAW nodes */
+.n-raw{background:#eff6ff;border-color:#93c5fd;color:#1e40af}
+/* STG nodes */
+.n-stg{background:#f0fdf4;border-color:#6ee7b7;color:#065f46}
+/* ANA nodes */
+.n-ana-fact{background:#fef3c7;border-color:#fbbf24;color:#92400e}
+.n-ana-dim{background:#f3e8ff;border-color:#c4b5fd;color:#5b21b6}
+.n-ana-date{background:#fff7ed;border-color:#fdba74;color:#9a3412}
+
+/* Notebook nodes */
+.n-nb{position:absolute;border-radius:6px;padding:6px 10px;font-size:9px;font-weight:700;background:#faf5ff;border:1.5px solid #c4b5fd;color:#5b21b6;text-align:center}
+.n-nb .nb-num{display:inline-block;background:#8b5cf6;color:#fff;width:16px;height:16px;border-radius:50%;font-size:9px;line-height:16px;text-align:center;margin-right:4px}
+
+/* Arrows SVG */
+.arrows{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+
+/* Arrow label */
+.albl{position:absolute;font-size:8px;font-weight:600;padding:1px 6px;border-radius:3px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Flujo de Notebooks - Proyecto Final Azure</h1>
+<div class="sub">Raw (RDV) → Staging (UDV) → Analytics (DDV) &nbsp;|&nbsp; AdventureWorks</div>
+
+<div class="diagram">
+
+<!-- Column headers -->
+<span class="col-header ch-raw">CAPA RAW (RDV)</span>
+<span class="col-header ch-stg">CAPA STAGING (UDV)</span>
+<span class="col-header ch-ana">CAPA ANALYTICS (DDV)</span>
+<span class="col-header ch-nb">NOTEBOOK</span>
+
+<!-- Vertical divider lines -->
+<div class="vline vl1"></div>
+<div class="vline vl2"></div>
+
+<!-- SVG Arrows -->
+<svg class="arrows" viewBox="0 0 1100 620">
+<defs>
+<marker id="a1" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#10b981"/></marker>
+<marker id="a2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#f59e0b"/></marker>
+<marker id="a3" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#8b5cf6"/></marker>
+</defs>
+
+<!-- RAW → STG arrows -->
+<!-- SalesOrderHeader → stg_sales_order -->
+<line x1="155" y1="95" x2="270" y2="120" stroke="#10b981" stroke-width="1.8" marker-end="url(#a1)"/>
+<!-- SalesOrderDetail → stg_sales_order -->
+<line x1="155" y1="170" x2="270" y2="145" stroke="#10b981" stroke-width="1.8" marker-end="url(#a1)"/>
+<!-- Product → stg_product -->
+<line x1="155" y1="260" x2="270" y2="260" stroke="#10b981" stroke-width="1.8" marker-end="url(#a1)"/>
+<!-- Customer → stg_customer -->
+<line x1="155" y1="350" x2="270" y2="400" stroke="#10b981" stroke-width="1.8" marker-end="url(#a1)"/>
+<!-- Person → stg_customer -->
+<line x1="155" y1="435" x2="270" y2="420" stroke="#10b981" stroke-width="1.8" marker-end="url(#a1)"/>
+
+<!-- STG → Analytics arrows -->
+<!-- stg_sales_order → fact_sales -->
+<line x1="460" y1="130" x2="600" y2="260" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#a2)"/>
+<!-- stg_product → dim_product -->
+<line x1="460" y1="260" x2="600" y2="130" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#a2)"/>
+<!-- stg_product → fact_sales (dashed) -->
+<line x1="460" y1="260" x2="600" y2="265" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+<!-- stg_customer → dim_customer -->
+<line x1="460" y1="410" x2="600" y2="385" stroke="#f59e0b" stroke-width="1.8" marker-end="url(#a2)"/>
+<!-- stg_sales_order → dim_date -->
+<line x1="460" y1="150" x2="600" y2="505" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+
+<!-- Analytics → Notebook labels -->
+<line x1="815" y1="130" x2="870" y2="130" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#a3)"/>
+<line x1="815" y1="270" x2="870" y2="215" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#a3)"/>
+<line x1="815" y1="390" x2="870" y2="300" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#a3)"/>
+<line x1="815" y1="510" x2="870" y2="380" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="3 2" marker-end="url(#a3)"/>
+
+</svg>
+
+<!-- ====== RAW NODES ====== -->
+<div class="node n-raw" style="left:25px;top:70px;width:130px">
+<b>SalesOrderHeader</b>
+<small>Sales.SalesOrderHeader</small>
+</div>
+<div class="node n-raw" style="left:25px;top:145px;width:130px">
+<b>SalesOrderDetail</b>
+<small>Sales.SalesOrderDetail</small>
+</div>
+<div class="node n-raw" style="left:25px;top:230px;width:130px">
+<b>Product</b>
+<small>Production.Product</small>
+</div>
+<div class="node n-raw" style="left:25px;top:320px;width:130px">
+<b>Customer</b>
+<small>Sales.Customer</small>
+</div>
+<div class="node n-raw" style="left:25px;top:405px;width:130px">
+<b>Person</b>
+<small>Person.Person</small>
+</div>
+
+<!-- ====== STG NODES ====== -->
+<div class="node n-stg" style="left:270px;top:100px;width:190px">
+<b>stg_sales_order</b>
+<small>header + detail unidos</small>
+</div>
+<div class="node n-stg" style="left:270px;top:232px;width:190px">
+<b>stg_product</b>
+<small>tipos &middot; nulos &middot; nombres</small>
+</div>
+<div class="node n-stg" style="left:270px;top:385px;width:190px">
+<b>stg_customer</b>
+<small>customer + person unidos</small>
+</div>
+
+<!-- ====== ANALYTICS NODES ====== -->
+<div class="node n-ana-dim" style="left:600px;top:105px;width:180px">
+<b>dim_product</b>
+<small>nombre &middot; color &middot; precio</small>
+</div>
+<div class="node n-ana-fact" style="left:600px;top:235px;width:180px">
+<b>fact_sales</b>
+<small>OrderID &middot; qty &middot; precio<br>total &middot; descuento</small>
+</div>
+<div class="node n-ana-dim" style="left:600px;top:365px;width:180px">
+<b>dim_customer</b>
+<small>nombre &middot; full_name &middot; tipo</small>
+</div>
+<div class="node n-ana-date" style="left:600px;top:485px;width:180px">
+<b>dim_date</b>
+<small>anio &middot; mes &middot; trimestre</small>
+<small style="color:#9a3412;font-style:italic">(generada en staging)</small>
+</div>
+
+<!-- ====== NOTEBOOK EXECUTION ORDER ====== -->
+<div class="n-nb" style="right:30px;top:55px;width:170px">
+<span class="nb-num">0</span> createTablas
+<br><small style="color:#6b7280;font-weight:400">DDL: CREATE TABLE (todas)</small>
+</div>
+<div class="n-nb" style="right:30px;top:105px;width:170px">
+<span class="nb-num">1</span> carga_stg_sales_order
+<br><small style="color:#6b7280;font-weight:400">JOIN Header + Detail</small>
+</div>
+<div class="n-nb" style="right:30px;top:165px;width:170px">
+<span class="nb-num">2</span> carga_stg_product
+</div>
+<div class="n-nb" style="right:30px;top:215px;width:170px">
+<span class="nb-num">3</span> carga_stg_customer
+</div>
+<div class="n-nb" style="right:30px;top:275px;width:170px">
+<span class="nb-num">4</span> carga_dim_date
+<br><small style="color:#6b7280;font-weight:400">Genera fechas desde stg_sales</small>
+</div>
+<div class="n-nb" style="right:30px;top:345px;width:170px">
+<span class="nb-num">5</span> carga_analytics
+<br><small style="color:#6b7280;font-weight:400">fact_sales + dim_product<br>+ dim_customer</small>
+</div>
+
+<!-- Execution order arrow -->
+<div style="position:absolute;right:10px;top:95px;font-size:16px;color:#c4b5fd">↓</div>
+<div style="position:absolute;right:10px;top:152px;font-size:16px;color:#c4b5fd">↓</div>
+<div style="position:absolute;right:10px;top:205px;font-size:16px;color:#c4b5fd">↓</div>
+<div style="position:absolute;right:10px;top:262px;font-size:16px;color:#c4b5fd">↓</div>
+<div style="position:absolute;right:10px;top:335px;font-size:16px;color:#c4b5fd">↓</div>
+
+<!-- Legend -->
+<div style="position:absolute;bottom:20px;left:25px;right:25px;display:flex;gap:20px;font-size:9px;color:#6b7280;align-items:center">
+<span style="background:#eff6ff;border:1px solid #93c5fd;padding:2px 8px;border-radius:4px;color:#1e40af;font-weight:600">RAW (RDV/Bronze)</span>
+<span>→</span>
+<span style="background:#f0fdf4;border:1px solid #6ee7b7;padding:2px 8px;border-radius:4px;color:#065f46;font-weight:600">STAGING (UDV/Silver)</span>
+<span>→</span>
+<span style="background:#fef3c7;border:1px solid #fbbf24;padding:2px 8px;border-radius:4px;color:#92400e;font-weight:600">ANALYTICS (DDV/Gold)</span>
+<span style="margin-left:auto;background:#faf5ff;border:1px solid #c4b5fd;padding:2px 8px;border-radius:4px;color:#5b21b6;font-weight:600">Notebooks: ejecutar 0→1→2→3→4→5 en orden</span>
+</div>
+
+</div>
+</div>
+</body>
+</html>

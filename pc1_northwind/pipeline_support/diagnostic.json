@@ -1,0 +1,24 @@
+{
+    "now": "2026-03-22T20:40:00.658Z",
+    "perfNow": 9504794.599999994,
+    "diagnosticCorrelation": "93af97aa-2bf4-4608-ba91-f5387f67c81d",
+    "source": "DownloadSupportFiles",
+    "environment": {
+        "productName": "adf",
+        "buildVersion": "1.0.021826.4",
+        "environmentType": 3,
+        "resourceName": "adf-northwind-7806",
+        "resourceRegion": "eastus",
+        "resourceGroup": "rg-northwind-lake",
+        "subscriptionId": "5ca045eb-3872-40a0-97ec-639b7ae0281d",
+        "sessionId": "in/vzsKRJD5Civ/vDu6OqO",
+        "operationId": "",
+        "gitType": "live",
+        "loggingKey": "2d27f18b-41e1-486c-ab86-0dbbcbe4ddaa"
+    },
+    "additionalInfo": {
+        "selectedResource": "PL_Migrar_Northwind_Lake",
+        "selectedResourceType": "pipeline",
+        "dataFlowSessionId": "01f4e94f-b8a4-41e2-b1c9-4e1356457c42"
+    }
+}

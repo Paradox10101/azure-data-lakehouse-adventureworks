@@ -1,0 +1,33 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "value": "adf-northwind-7806"
+        },
+        "LS_SQLServer_Northwind_password": {
+            "value": ""
+        },
+        "LS_ADLS_DataLake_accountKey": {
+            "value": ""
+        },
+        "LS_SQLServer_Northwind_properties_typeProperties_server": {
+            "value": "EDGARD\\SQLEXPRESS"
+        },
+        "LS_SQLServer_Northwind_properties_typeProperties_database": {
+            "value": "Northwind"
+        },
+        "LS_SQLServer_Northwind_properties_typeProperties_userName": {
+            "value": "admin"
+        },
+        "LS_ADLS_DataLake_properties_typeProperties_url": {
+            "value": "https://<NORTHWIND_STORAGE_ACCOUNT>.dfs.core.windows.net/"
+        },
+        "containerUri": {
+            "value": ""
+        },
+        "containerSasToken": {
+            "value": ""
+        }
+    }
+}
