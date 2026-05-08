@@ -29,7 +29,7 @@
 | 2 | Plan del proyecto completo | 01_Documentacion/PLAN_PROYECTO.md |
 | 3 | Datasets descargados y validados | 02_Datos/raw/*.csv |
 | 4 | Analisis exploratorio en notebook | 02_Datos/analisis_datasets.ipynb |
-| 5 | Diagrama de arquitectura (con Databricks) | ARQUITECTURA_PROYECTO_FINAL.html |
+| 5 | Diagrama de arquitectura (con Databricks) | ARQUITECTURA_DRAWIO.html (final AdventureWorks). El `_LEGACY_ARQUITECTURA_KAGGLE_OBSOLETA.html` queda como evidencia del scope original abandonado. |
 | 6 | Division de trabajo | Este documento |
 
 ---
